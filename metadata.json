@@ -1,0 +1,6 @@
+{
+  "name": "DRIVE UNBOUND",
+  "description": "An open-world 3D action, driving, and urban exploration game set in Meridian Bay. Roam on foot, enter vehicles seamlessly, evade police pursuits, customize rides, and complete city missions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
