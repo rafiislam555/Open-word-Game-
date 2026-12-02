@@ -1,0 +1,1766 @@
+DRIVE UNBOUND
+COMPLETE MACRO-LEVEL PRODUCT REQUIREMENTS DOCUMENT (PRD)
+GTA-INSPIRED 3D OPEN-WORLD ACTION / DRIVING GAME
+Platform: Web (Desktop-first, responsive browser support)
+Technology direction: React.js + TypeScript + Three.js / React Three Fiber
+Document version: 2.0
+Date: 02 December 2026
+Status: Production planning specification
+Source basis: Expanded and adapted from the user's uploaded DRIVE UNBOUND PRD (Version 1.0, 02 December 2026).
+Important: This is an original game specification inspired by broad open-world crime/action/sandbox genre conventions. It must not copy GTA characters, storylines, maps, missions, dialogue, logos, UI, proprietary assets, or other protected expression.
+
+========================================================================
+0. EXECUTIVE SUMMARY
+========================================================================
+
+Project name: DRIVE UNBOUND
+Genre: 3D open-world action, driving, exploration and sandbox adventure
+Primary platform: Modern desktop web browsers
+Secondary target: Tablet browsers with reduced settings; mobile browser support is optional and must use a simplified control/UI profile
+Rendering: Three.js through React Three Fiber (R3F)
+Application framework: React + TypeScript
+Physics: Rapier 3D (or another benchmarked browser-compatible physics engine)
+Animation: glTF 2.0 / GLB character and vehicle animation pipeline
+World navigation: Custom road graph, waypoint network and pedestrian navigation graph; optional navmesh
+Audio: Web Audio API with spatial audio layer
+Persistence: IndexedDB for world/player saves; localStorage for small preferences
+Backend: Not required for the core single-player offline-capable prototype; optional service layer for cloud saves, leaderboards and updates
+Gameplay: Single-player, open-world sandbox
+Camera: Third-person character camera; chase, hood, cockpit and cinematic vehicle cameras
+World target: One connected, streamed world. Initial planning footprint approximately 4 km x 4 km, expandable by districts after performance validation
+Core fantasy: The player freely explores a living fictional city and its surrounding regions, moves naturally on foot, enters and exits vehicles, drives through traffic, discovers activities, completes missions, interacts with NPCs, evades law enforcement, earns money, customizes their character and vehicles, and saves a persistent personal journey.
+
+PRODUCT PROMISE
+DRIVE UNBOUND should feel like a coherent place, not a collection of disconnected demos. The player can leave a vehicle, walk through the world, approach another vehicle, enter it through a contextual interaction, drive away, park, exit, explore a location and continue an activity without returning to a menu. The game must make this seamless loop reliable before adding large quantities of content.
+
+SCOPE REALITY
+A high-quality open-world game is a large production. A browser game with detailed 3D graphics, streaming, physics, AI, traffic, pedestrians, combat and a large world requires significant engineering and content production. React is the application/UI framework, not a game engine. React Three Fiber is a declarative integration layer for Three.js, not a complete GTA-scale engine. The project must build its own world systems, streaming, vehicle handling, AI, mission framework, interaction system, save system and content tools. Performance targets must be proven on real target browsers and devices. Never represent unimplemented systems with decorative buttons or fake simulation.
+
+========================================================================
+1. VISION, DESIGN PILLARS AND PLAYER EXPERIENCE
+========================================================================
+
+1.1 Vision
+Deliver a third-person, freely explorable open-world experience where driving and on-foot exploration are equally important. The city should feel inhabited through traffic, pedestrians, ambient events, services, missions and environmental changes. The player should have freedom to choose what to do while the world remains readable and responsive.
+
+1.2 Core design pillars
+A. Freedom of movement
+- Seamless transitions between on-foot and vehicle gameplay.
+- Walk, jog, sprint, jump, crouch and climb selected traversal objects.
+- Enter and exit supported vehicles.
+- Explore roads, sidewalks, plazas, parks, selected interiors and wilderness routes.
+- Avoid invisible barriers wherever practical; communicate inaccessible areas clearly.
+
+B. Believable living world
+- Traffic follows road lanes and reacts to signals, obstacles and collisions.
+- Pedestrians follow paths, wait, cross, idle and react to nearby events.
+- Ambient vehicles and NPCs are spawned, simulated and recycled intelligently.
+- Districts have distinct architecture, sound, traffic density and activity.
+- Time and weather alter lighting, ambience, visibility and selected handling properties.
+
+C. Responsive action and interaction
+- Contextual interaction prompts.
+- Reliable character movement and camera control.
+- Vehicle entry/exit with safe placement and animation.
+- Combat and police systems are optional gameplay layers, not excuses for unreliable controls.
+- Clear feedback for damage, wanted status, mission progress and interaction results.
+
+D. Driving depth
+- Distinct handling for vehicle classes.
+- Acceleration, braking, steering, traction, suspension, gear behavior and collisions.
+- Traffic, parking, garages, repair services and customization.
+- Vehicle cameras, lights, horn, indicators and handbrake where applicable.
+
+E. Player agency and progression
+- Main story missions and optional activities.
+- Money, XP, unlocks, collectibles and achievements.
+- Character and vehicle customization.
+- Player choices can alter mission outcomes or relationships when supported by the story design.
+- Local save/resume with robust recovery.
+
+F. Premium usability and performance
+- Clear HUD and uncluttered menus.
+- Fast initial loading and honest progress.
+- Adjustable graphics and controls.
+- Keyboard/mouse and gamepad support.
+- Stable frame pacing and memory use.
+- Graceful fallback on weaker devices.
+
+1.3 Player journey
+1. Launch game and load profile.
+2. Continue saved game or start a new game.
+3. Enter a short introductory sequence/tutorial.
+4. Spawn at a safe, authored starting location.
+5. Learn character movement, camera and interaction.
+6. Approach a vehicle and use the entry interaction.
+7. Drive through a connected road network.
+8. Park safely, exit and explore on foot.
+9. Discover a mission, activity, shop, garage or landmark.
+10. Complete objectives and receive rewards.
+11. Save progress at checkpoints and through autosave.
+12. Return later to the saved world state.
+
+1.4 Non-goals for initial release
+- Massive multiplayer or shared persistent servers.
+- Real-money gambling or pay-to-win systems.
+- Real-world licensed brands without permission.
+- Fully enterable interiors for every building.
+- Fully simulated lives for every NPC at all distances.
+- Destruction of every world object.
+- Unlimited weapon inventory or uncontrolled violence simulation.
+- Real-world map replication.
+- Unbounded world size before streaming and performance are proven.
+- Guaranteed support for every browser, GPU or low-end phone.
+
+========================================================================
+2. TARGET PLATFORM, BROWSER SUPPORT AND PERFORMANCE
+========================================================================
+
+2.1 Primary target
+- Desktop Chrome, Edge and Firefox current stable versions; Safari support only after WebGL/WebGPU capability testing.
+- Keyboard and mouse as the baseline.
+- Gamepad support using the browser Gamepad API.
+- 16:9 and ultrawide desktop layouts.
+- WebGL 2 baseline. WebGPU may be an optional experimental renderer path only after compatibility testing.
+- HTTPS hosting for production; local development may use localhost.
+
+2.2 Secondary target
+- Tablets with touch controls and reduced graphics.
+- Mobile browsers only as a constrained mode; do not promise parity with desktop.
+- Detect touch, viewport size, GPU limits and memory capability.
+- Provide a warning or reduced preset if the device cannot meet minimum requirements.
+
+2.3 Performance targets
+Targets must be validated against a documented browser/device matrix:
+- Desktop target: 60 FPS under the standard gameplay load on qualified hardware.
+- Fallback target: stable 30 FPS on lower supported hardware.
+- Optional 90/120 FPS only where frame pacing remains stable.
+- Avoid large frame-time spikes during streaming, physics, AI updates or garbage collection.
+- Fixed-step physics independent of render frame rate.
+- Interpolate render transforms between physics states.
+- Cap catch-up simulation steps after a stall.
+- Profile average FPS, 1% lows, frame-time variance, GPU time, CPU time, memory and long-session degradation.
+
+2.4 Performance systems
+- Frustum and occlusion culling.
+- Distance-based LOD for vehicles, characters, buildings and props.
+- Instancing for repeated vegetation, street furniture and static props.
+- Texture atlases where beneficial.
+- Compressed textures (KTX2/Basis where supported).
+- Mesh compression and optimized GLB files.
+- Shadow distance and cascade limits.
+- Reflection quality tiers.
+- Particle caps and effect pooling.
+- AI update frequency based on distance and relevance.
+- Traffic and pedestrian simulation budgets.
+- Chunk-based world streaming.
+- Object pooling for repeated entities.
+- Avoid React state updates for per-frame transforms; use refs, typed arrays or engine-owned state.
+- Avoid allocating objects every frame.
+- Use workers for suitable pathfinding, procedural generation and asset preparation.
+- Monitor browser context loss and recover gracefully.
+
+2.5 Quality presets
+LOW: reduced render scale, short view distance, simple shadows, low traffic/NPC density, limited effects.
+MEDIUM: balanced lighting, medium view distance and moderate density.
+HIGH: high texture quality, longer view distance, improved shadows and reflections.
+ULTRA: highest validated settings; available only on qualified hardware.
+CUSTOM: individual settings.
+The UI must explain when a change requires a reload. Never label settings Ultra if the device cannot actually render them.
+
+2.6 Browser lifecycle
+- Pause or reduce simulation when tab is hidden.
+- Prevent stuck input after blur, visibility changes or pointer-lock loss.
+- Resume with a safe input reset.
+- Handle WebGL context lost/restored events.
+- Save important progress before page unload when possible, while never relying solely on unload events.
+- Show a recoverable error screen if GPU context restoration fails.
+
+========================================================================
+3. TECHNICAL ARCHITECTURE
+========================================================================
+
+3.1 Recommended stack
+- React + TypeScript: application shell, menus, HUD, settings, profile, mission panels and state coordination.
+- Three.js: 3D rendering primitives, scene graph, cameras, materials, lights and rendering.
+- React Three Fiber: React integration for scene composition; use imperative systems for high-frequency simulation.
+- Rapier 3D: rigid-body and collider foundation, subject to browser performance benchmarks.
+- glTF 2.0 / GLB: 3D assets, skeletons, clips and PBR materials.
+- Zustand or equivalent small state store: UI/gameplay state coordination; do not place every transform in React state.
+- IndexedDB: save slots, progression and world-state records.
+- localStorage: small preferences only.
+- Web Audio API: audio playback, mixing, attenuation and spatial positioning.
+- Web Workers: suitable background tasks such as navigation calculations, streaming metadata and procedural tasks.
+- Vite or another maintained build tool: development and production bundling.
+- Playwright: browser-level smoke and UI tests.
+- Vitest: unit tests.
+- Optional backend: account/cloud save/analytics only when explicitly added and privacy-reviewed.
+
+3.2 System architecture
+A. Application shell
+- Routing between title screen, profile, garage, settings and game.
+- Full-screen canvas host.
+- Responsive UI overlay.
+- Browser capability detection.
+- Loading/error/recovery states.
+
+B. Game runtime
+- Game session lifecycle.
+- Fixed-step update scheduler.
+- Input manager.
+- World manager.
+- Entity registry.
+- Physics world.
+- Character controller.
+- Vehicle controller.
+- Camera manager.
+- Interaction manager.
+- Mission manager.
+- AI scheduler.
+- Audio manager.
+- Save coordinator.
+- Performance telemetry.
+
+C. Rendering layer
+- Scene and render pipeline.
+- Lighting and environment.
+- Material library.
+- Asset cache.
+- LOD selection.
+- Shadow and reflection policy.
+- Post-processing stack.
+- Camera effects.
+
+D. Content/data layer
+- World chunk manifests.
+- Road/lane graph.
+- Pedestrian graph/navmesh.
+- Vehicle definitions.
+- Character definitions.
+- Mission definitions.
+- Interaction definitions.
+- Audio event definitions.
+- Localization strings.
+- Asset license manifest.
+
+3.3 React usage rules
+- React renders interface and low-frequency state, not the entire physics simulation.
+- Do not call setState every frame for position, rotation, wheel movement or camera transforms.
+- Keep simulation entities in engine-managed objects or typed arrays.
+- Expose only presentation snapshots to UI at a controlled frequency.
+- Use stable component boundaries and memoization.
+- Avoid mounting/unmounting large world sections through React reconciliation every frame.
+- R3F Canvas should own rendering; runtime systems should have explicit lifecycle and cleanup.
+- Dispose geometries, materials, textures, render targets and event listeners when chunks unload.
+- Keep UI and simulation decoupled so a menu redesign does not alter physics.
+
+3.4 Suggested project structure
+src/
+  app/
+    App.tsx
+    routes/
+    lifecycle/
+    capability/
+  game/
+    runtime/
+    loop/
+    world/
+    streaming/
+    entities/
+    physics/
+    character/
+    vehicles/
+    traffic/
+    pedestrians/
+    police/
+    combat/
+    interaction/
+    camera/
+    input/
+    missions/
+    progression/
+    economy/
+    inventory/
+    audio/
+    save/
+    telemetry/
+  rendering/
+    scene/
+    materials/
+    lighting/
+    effects/
+    lod/
+    loaders/
+  ui/
+    screens/
+    hud/
+    components/
+    overlays/
+    theme/
+  data/
+    world/
+    vehicles/
+    characters/
+    missions/
+    items/
+    localization/
+  workers/
+  assets/
+    models/
+    textures/
+    audio/
+    fonts/
+  tests/
+    unit/
+    integration/
+    browser/
+  tools/
+    asset-validation/
+    world-authoring/
+    mission-validation/
+    performance/
+
+3.5 Game loop
+1. Read and normalize input.
+2. Update character intent and interaction state.
+3. Run fixed-step physics (bounded catch-up).
+4. Update character controller.
+5. Update vehicle dynamics.
+6. Update nearby traffic and NPC AI.
+7. Update police response and active events.
+8. Update mission/objective logic.
+9. Update world streaming and entity activation.
+10. Update audio parameters.
+11. Update camera.
+12. Interpolate transforms.
+13. Render scene and UI.
+14. Record telemetry and save triggers.
+
+3.6 Data-driven content
+Vehicles, missions, items, shops, locations and NPC archetypes must be configured through validated data definitions rather than hardcoded branches. Every definition requires a stable ID and schema version. Invalid content must be caught by build-time validation.
+
+========================================================================
+4. WORLD DESIGN, MAP STRUCTURE AND STREAMING
+========================================================================
+
+4.1 Initial world footprint
+Planning target: approximately 4 km x 4 km connected playable area, subject to prototype profiling. Density and quality matter more than raw size. Expand only after the initial region streams reliably.
+
+4.2 World districts
+1. Downtown Central
+- Dense skyline, offices, commercial streets and public plazas.
+- Multi-lane roads, signals, parking structures and pedestrian crossings.
+- Higher traffic and pedestrian density.
+- Rooftop silhouettes and distant skyline dressing.
+
+2. Residential Suburbs
+- Houses, apartment blocks, schools, local shops and parks.
+- Narrower roads, driveways and parked vehicles.
+- Lower speed limits and neighborhood ambience.
+
+3. Industrial Port
+- Warehouses, freight yards, cranes, containers and service roads.
+- Trucks, forklifts as background props, loading bays and security areas.
+- Wide turning radii and industrial soundscape.
+
+4. Coastal District
+- Shore road, beach, boardwalk, marina, bridges and viewpoints.
+- Ocean horizon, wind, gull ambience and changing weather.
+- Scenic routes and exploration collectibles.
+
+5. Countryside
+- Farms, fields, small settlements, dirt tracks and roadside stops.
+- Sparse traffic and long-distance views.
+
+6. Mountain Region
+- Switchbacks, tunnels, elevation changes, guardrails and scenic overlooks.
+- Challenging handling surfaces and weather exposure.
+
+7. Highway Network
+- Multi-lane roads, ramps, interchanges, barriers, signage and service stops.
+- Faster traffic, trucks and long-distance travel.
+
+8. Entertainment / Nightlife District
+- Restaurants, clubs, neon signage, plazas and late-night activity.
+- Distinct night ambience and optional mission hubs.
+
+9. Racing and Test Zone
+- Circuit, paddock, skid pad, drag strip and vehicle testing areas.
+- Time trials, handling tests and vehicle events.
+
+4.3 Road system
+Each road segment must define:
+- Unique road and lane IDs.
+- Lane centerlines and direction.
+- Width, elevation and curvature.
+- Speed limit and road category.
+- Lane connections and legal turns.
+- Junction, merge and split metadata.
+- Traffic light and stop-line references.
+- Crosswalks and pedestrian crossing links.
+- Surface type and friction profile.
+- Collision geometry.
+- Navigation and streaming chunk ownership.
+- Roadside boundary and barrier data.
+
+4.4 World locations
+- Fuel/service stations.
+- Repair shops.
+- Vehicle dealerships.
+- Garages and safehouses.
+- Clothing stores.
+- General shops.
+- Mission-giver locations.
+- Restaurants and cafés as ambient/interaction locations.
+- Parking lots and garages.
+- Police stations and emergency service hubs.
+- Race/event start points.
+- Viewpoints and landmarks.
+- Collectible locations.
+- Selected enterable buildings with fully authored interiors.
+
+4.5 Interiors
+Interior scope must be selective and deliberate:
+- At least a small set of fully enterable, useful locations in the initial release.
+- Door interaction and transition must preserve player continuity.
+- Interior collision, lighting, audio reverb and navigation must be authored.
+- Exterior/interior streaming must avoid a blank loading flash.
+- Some large buildings may use a short transition/loading curtain if seamless streaming is not viable.
+- Inaccessible doors must not display misleading interaction prompts.
+
+4.6 Streaming architecture
+- Divide world into spatial chunks (grid, quadtree or equivalent).
+- Load high-detail chunks around the player.
+- Predict future chunks from velocity and heading.
+- Prioritize collision, road and navigation data before visual decoration.
+- Use lower LODs for distant chunks.
+- Maintain hysteresis to prevent repeated load/unload.
+- Unload only when no mission or gameplay system references the chunk.
+- Keep critical spawn/respawn zones resident.
+- Use asynchronous asset loading and worker preparation where appropriate.
+- Display no missing roads or holes at chunk boundaries.
+- Track memory by chunk and asset class.
+- Provide a fallback if a chunk fails to load.
+
+4.7 World simulation distance
+- Near field: full collision, high-detail visuals, active AI and interactions.
+- Mid field: simplified collision, reduced AI frequency and medium LOD.
+- Far field: static/distant representations and abstracted traffic ambience.
+- Beyond field: no active simulation; preserve only authored persistent facts.
+- Use smooth handover and never visibly teleport entities near the player.
+
+4.8 Exploration and discovery
+- Landmark discovery triggers.
+- Map reveal by exploration.
+- Optional fog-of-war.
+- Collectibles and hidden viewpoints.
+- District completion tracking.
+- Fast-travel only if deliberately included and unlocked through safe locations.
+- Discovery rewards should be meaningful but not mandatory for story completion.
+
+========================================================================
+5. PLAYER CHARACTER AND ON-FOOT GAMEPLAY
+========================================================================
+
+5.1 Character specification
+- One primary playable character for initial release.
+- Third-person full-body model with consistent scale and rig.
+- Modular clothing support.
+- Animation state machine with locomotion, idle, turn, stop, start, jump, fall, land, crouch, climb and interaction states.
+- Footstep audio based on surface.
+- Character collision capsule separate from visual mesh.
+- Character orientation follows movement intent with configurable turn smoothing.
+
+5.2 Movement states
+- Idle.
+- Walk.
+- Jog.
+- Sprint.
+- Backward movement.
+- Strafe.
+- Turn-in-place.
+- Jump.
+- Fall.
+- Land.
+- Crouch.
+- Crouch-walk.
+- Climb/vault for approved obstacles.
+- Swim only if a complete water traversal system is included.
+- Stunned/knockback only if required by gameplay.
+- Enter vehicle.
+- Exit vehicle.
+- Interaction animation.
+
+5.3 Movement requirements
+- Camera-relative movement.
+- Acceleration/deceleration curves.
+- Slope handling.
+- Step offset and ground snapping.
+- Coyote-time/jump buffering only if desired for responsive feel.
+- Collision-safe movement around corners.
+- No sliding on flat ground when idle.
+- No character sinking into terrain.
+- No climbing arbitrary vertical surfaces.
+- Fall recovery and respawn if the player becomes trapped.
+- Separate walk/run speeds and sprint stamina policy if stamina is included.
+- Optional sprint stamina; if used, communicate drain/recovery and avoid needless punishment.
+
+5.4 Character camera
+- Third-person follow camera.
+- Mouse orbit and gamepad right-stick orbit.
+- Camera collision avoidance.
+- Shoulder offset option.
+- Adjustable sensitivity and inversion.
+- Field-of-view behavior during sprinting.
+- Smooth transition into/out of vehicles.
+- Optional first-person mode only if the character/animation and camera clipping are properly supported.
+
+5.5 Character interaction
+- Contextual interaction range.
+- Interaction target selection based on distance, angle and visibility.
+- Prompt text, icon and hold/tap behavior.
+- Interaction cancellation.
+- Prevent two simultaneous interactions.
+- Interaction priority rules (vehicle door, mission object, shop, door, pickup).
+- Accessibility option for hold duration.
+- Clear feedback on unavailable/locked interactions.
+
+5.6 Character customization
+- Outfit presets.
+- Tops, bottoms, shoes and outerwear.
+- Optional hats/accessories.
+- Color variants.
+- Hair styles if supported by asset pipeline.
+- Save/load appearance.
+- Preview in a 3D character viewer.
+- Ensure clothing combinations do not produce severe mesh clipping.
+
+========================================================================
+6. VEHICLES, ENTER/EXIT AND DRIVING
+========================================================================
+
+6.1 Vehicle categories
+Launch roster target: at least 8 vehicles, subject to asset and performance scope:
+- Compact hatchback.
+- Sedan.
+- Performance sedan.
+- SUV.
+- Off-road 4x4.
+- Sports coupe.
+- Supercar.
+- Pickup/utility vehicle.
+Expansion candidates: motorcycle, van, bus, box truck, taxi, emergency vehicle and watercraft.
+
+6.2 Vehicle definition
+Each vehicle data record must include:
+- Stable vehicle ID and display name.
+- Category and unlock requirements.
+- Model and interior asset references.
+- Mass, dimensions, center of mass and wheelbase.
+- Engine torque curve and RPM limits.
+- Gear ratios and final drive.
+- Steering range and response.
+- Suspension parameters.
+- Tire grip and surface modifiers.
+- Brake force and handbrake behavior.
+- Damage zones and durability.
+- Fuel/energy configuration if fuel is enabled.
+- Audio event mapping.
+- Camera anchors.
+- Door and seat interaction anchors.
+- Light anchors.
+- LOD and collision references.
+- License/asset attribution metadata.
+
+6.3 Vehicle physics
+- Rigid-body chassis.
+- Wheel contact and suspension.
+- Tire longitudinal and lateral forces.
+- Steering response and geometry.
+- Engine torque and drivetrain.
+- Transmission and gear changes.
+- Differential approximation.
+- Brake distribution and handbrake.
+- Aerodynamic drag.
+- Surface-dependent grip.
+- Collision response, rollover and recovery.
+- Fixed-step simulation.
+- Vehicle-specific handling profiles.
+- Optional ABS, traction control and stability assist.
+
+6.4 Enter vehicle flow
+1. Player approaches a supported vehicle.
+2. Interaction system identifies a valid free seat/door.
+3. Display a clear prompt such as “Enter vehicle”.
+4. On activation, verify door/seat availability and player/vehicle state.
+5. Move player to the correct door anchor.
+6. Play entry animation when available.
+7. Disable on-foot movement input during transition.
+8. Attach/seat character to the driver seat anchor.
+9. Transfer camera to vehicle camera with smooth blend.
+10. Activate vehicle input profile and HUD.
+11. Start engine according to vehicle/game settings.
+12. Save the last controlled vehicle state when appropriate.
+
+Edge cases:
+- Vehicle is moving too fast: deny entry or allow only a separately designed risky action.
+- Vehicle is blocked against a wall: choose another valid door or deny entry.
+- Another NPC occupies the driver seat: deny or trigger a designed occupant response.
+- Player is inside a collider or mission lock zone: deny safely.
+- Vehicle is destroyed/disabled: show a reason and allow exit if safe.
+- Entry animation fails: use a safe fallback transition, never leave the player invisible or stuck.
+
+6.5 Exit vehicle flow
+1. Player presses exit.
+2. Check speed, vehicle state and nearby safe exit positions.
+3. Select a valid exit anchor on the requested side.
+4. Check capsule clearance and ground support.
+5. If blocked, try the opposite side or a rear/nearby safe point.
+6. Play exit animation.
+7. Detach character and restore on-foot controller.
+8. Blend camera back to character camera.
+9. Switch HUD/control profile.
+10. Keep vehicle simulation active if the vehicle is not parked.
+11. Prevent immediate re-entry prompt spam.
+
+If no safe position exists, show a clear message and keep the player seated. Never spawn the player inside a wall, traffic vehicle, water volume or below terrain.
+
+6.6 Driving controls
+Keyboard baseline:
+- W / Up: accelerate.
+- S / Down: brake/reverse depending on speed and transmission.
+- A/D or arrows: steer.
+- Space: handbrake.
+- E: enter/exit or contextual interaction.
+- F: optional vehicle action depending on key mapping.
+- C: camera cycle.
+- H: horn.
+- L: headlights.
+- Q: left indicator; R: right indicator, subject to conflict review.
+- Escape: pause/menu.
+- Mouse: camera look when pointer lock is active.
+
+Gamepad:
+- Left stick: steer/move.
+- Right stick: camera.
+- Triggers: accelerate/brake.
+- Face buttons: jump/interact/vehicle actions.
+- Shoulder buttons: camera/indicator or mapped actions.
+- Start/Menu: pause.
+- Full remapping.
+
+6.7 Vehicle features
+- Engine start/stop where appropriate.
+- Automatic transmission by default; manual option.
+- Gear and RPM display.
+- Speedometer with km/h and mph.
+- Horn.
+- Headlights/high beams.
+- Brake and reverse lights.
+- Indicators and hazard lights.
+- Handbrake.
+- Rear-view camera/mirror approximation if supported.
+- Vehicle camera cycle.
+- Damage state.
+- Optional fuel system with refueling locations.
+- Optional vehicle cleanliness/wear only if meaningful and not tedious.
+
+6.8 Vehicle damage and repair
+- Damage zones: front, rear, left, right, glass and lights.
+- Visual deformation or staged damage states.
+- Broken light state.
+- Handling penalty only when carefully tuned.
+- Repair at service locations or garage.
+- No catastrophic physics explosions from ordinary collisions.
+- Damage persists across save/load when it affects progression.
+
+6.9 Garage and customization
+- Live 3D vehicle preview.
+- Owned/locked/purchasable state.
+- Paint color and finish.
+- Wheels/rims.
+- Body accessories where supported.
+- Performance upgrades: engine, brakes, suspension, tires, transmission.
+- Upgrade tiers and cost.
+- Before/after stat preview.
+- Confirm/cancel transaction.
+- Reset appearance.
+- Save selected vehicle and configuration.
+- No pay-to-win real-money system in initial release.
+
+========================================================================
+7. TRAFFIC AND ROAD AI
+========================================================================
+
+7.1 Traffic categories
+- Civilian cars, SUVs, vans, buses, trucks, motorcycles and taxis.
+- Parked vehicles.
+- Optional emergency vehicles.
+- Vehicle density varies by district and time of day.
+
+7.2 AI behaviors
+- Lane following.
+- Speed-limit awareness.
+- Following distance.
+- Traffic-light and stop-sign compliance.
+- Lane changes and merging.
+- Junction negotiation.
+- Overtaking only where allowed.
+- Obstacle avoidance.
+- Emergency braking.
+- Route recovery.
+- Reaction to blocked roads and collisions.
+- Despawn/recycle outside active simulation range.
+
+7.3 Traffic quality rules
+- No vehicles spawning directly in the player's immediate view.
+- No wrong-way driving unless authored.
+- No indefinite intersection deadlocks.
+- No permanent stopping at green lights.
+- No obvious teleporting in the near field.
+- No chain-reaction physics instability.
+- Collision avoidance must prioritize player safety and believable behavior.
+- Use simplified distant simulation.
+
+7.4 Traffic incidents
+- Minor collisions.
+- Road blockage.
+- Broken-down vehicle.
+- Emergency response event.
+- Optional police traffic stop.
+Events must be controlled, low frequency and performance-budgeted.
+
+========================================================================
+8. PEDESTRIANS, NPCS AND WORLD LIFE
+========================================================================
+
+8.1 NPC archetypes
+- Pedestrians.
+- Shop/service workers.
+- Security staff.
+- Mission characters.
+- Police officers.
+- Emergency responders if implemented.
+- Ambient groups and crowds.
+- Mission-specific characters.
+
+8.2 Pedestrian behaviors
+- Walk along sidewalk graph/navmesh.
+- Idle, pause, talk and turn.
+- Cross at designated crossings.
+- Avoid obstacles and vehicles.
+- React to horns and nearby collisions.
+- Flee from dangerous events if designed.
+- Return to routine after event.
+- Recover from blocked paths.
+- Despawn/recycle outside active range.
+
+8.3 NPC interaction
+- Greeting or short contextual response.
+- Mission dialogue.
+- Shop/service dialogue.
+- Interaction prompt.
+- Dialogue choices for authored missions.
+- Relationship/faction state only if the story uses it.
+- NPC schedules may be simplified to district/time-based activity groups.
+
+8.4 NPC simulation tiers
+Near: full navigation, animation, collision and reactions.
+Mid: simplified movement and low-frequency decisions.
+Far: impostor/ambient representation or no individual simulation.
+Do not spawn crowds beyond tested CPU/GPU budgets.
+
+8.5 NPC quality requirements
+- No walking through buildings or solid props.
+- No spawning inside vehicles.
+- No endless wall-walking.
+- No visible animation snapping.
+- Avoid foot sliding where practical.
+- Maintain safe distance from moving traffic.
+- Do not simulate every NPC at full fidelity simultaneously.
+
+========================================================================
+9. POLICE, WANTED LEVEL AND PURSUIT SYSTEM
+========================================================================
+
+9.1 Design goal
+Create a readable escalating response system that adds tension to selected player actions. The wanted system must be fair, understandable and recoverable. It must not interrupt free roam constantly.
+
+9.2 Wanted level
+Suggested five-tier structure:
+- Level 0: no active pursuit.
+- Level 1: local attention / nearby patrol response.
+- Level 2: active pursuit with additional patrol units.
+- Level 3: coordinated pursuit and road interception attempts.
+- Level 4: high-intensity response with tactical positioning.
+- Level 5: maximum authored response for special missions or high escalation.
+Exact response depends on the fictional setting and must remain within the game's content and performance limits.
+
+9.3 Wanted triggers
+- Authored mission events.
+- Repeated dangerous driving.
+- Attacking or threatening NPCs if combat is included.
+- Restricted-area intrusion.
+- Vehicle theft if the feature is included.
+- Destruction of selected mission/world objects.
+Triggers require cooldowns, evidence rules and clear feedback to avoid arbitrary escalation.
+
+9.4 Police AI
+- Patrol routes.
+- Suspicion and investigation.
+- Dispatch and response.
+- Vehicle pursuit.
+- Foot pursuit.
+- Search last-known position.
+- Search area and line-of-sight checks.
+- Roadblock/intercept behaviors where supported.
+- Arrest/mission-failure resolution only where authored.
+- Return to patrol after the player escapes.
+
+9.5 Search and escape
+- Police need line of sight or evidence to maintain accurate player tracking.
+- Breaking line of sight should start a search phase, not instantly clear wanted status.
+- Hiding locations and low-visibility routes may help.
+- Search area should be based on last known player position and elapsed time.
+- Wanted status decreases only after the search is resolved.
+- UI must show current status and clear escape feedback.
+- Avoid police spawning immediately beside the player.
+
+9.6 Pursuit performance
+- Limit active police vehicles and officers.
+- Use simplified AI for distant units.
+- Spawn units at believable off-screen entry points.
+- Provide recovery for blocked police vehicles.
+- Avoid excessive vehicle pileups and physics instability.
+
+========================================================================
+10. COMBAT, HEALTH AND PLAYER SAFETY SYSTEMS
+========================================================================
+
+10.1 Scope
+Combat is an optional major subsystem and should be implemented only after movement, camera, collision and NPC systems are stable. The first release may use a limited, fictional, non-realistic equipment set. All combat mechanics are game abstractions.
+
+10.2 Possible mechanics
+- Player health.
+- Damage feedback and recovery.
+- Melee interaction.
+- Limited fictional ranged equipment if approved by project direction.
+- Aim/targeting mode.
+- Reload/cooldown abstraction.
+- Cover points in authored mission spaces.
+- NPC reaction states.
+- Mission fail/retry rules.
+- Safe-zone restrictions.
+- Combat input remapping.
+
+10.3 Requirements
+- Clear telegraphing of threats.
+- Readable hit feedback.
+- Avoid camera lock or input deadlocks.
+- No damage through solid walls.
+- Hit detection must be deterministic enough for fair play.
+- NPCs must not become permanently hostile due to a transient bug.
+- Combat can be disabled or limited in safe locations.
+- No graphic gore requirement; visual tone should be selected separately.
+- Provide accessibility settings for camera shake, flashes and audio intensity.
+
+========================================================================
+11. MISSIONS, STORY AND ACTIVITIES
+========================================================================
+
+11.1 Mission categories
+- Main story missions.
+- Side missions.
+- Delivery jobs.
+- Taxi/passenger transport.
+- Vehicle recovery.
+- Time trials.
+- Checkpoint races.
+- Parking challenges.
+- Stunt challenges.
+- Exploration tasks.
+- Photography/landmark activities.
+- Driving skill tests.
+- Optional character/NPC storylines.
+
+11.2 Mission definition schema
+Each mission must include:
+- Unique ID and title.
+- Summary and narrative purpose.
+- Start location and activation conditions.
+- Required character/vehicle/equipment state.
+- Objective sequence.
+- Optional objectives.
+- Checkpoints.
+- Time limits if applicable.
+- Fail conditions.
+- Restart behavior.
+- Reward table.
+- Dialogue/cutscene references.
+- World-state changes.
+- Save checkpoint policy.
+- Accessibility and skip options where appropriate.
+
+11.3 Mission state machine
+Locked -> Available -> Accepted -> Active -> Objective Complete -> Success/Failure -> Results -> Replayable/Completed.
+All transitions must be validated. Re-entering a mission must not duplicate rewards.
+
+11.4 Objective types
+- Reach a location.
+- Follow a route.
+- Enter/exit a vehicle.
+- Drive to a destination.
+- Wait for an event.
+- Interact with an object/NPC.
+- Deliver or collect an item.
+- Complete a timed route.
+- Escape or lose a pursuit.
+- Visit checkpoints.
+- Protect or escort an authored target.
+- Complete a sequence in a specified order.
+
+11.5 Story design
+- Original fictional setting and cast.
+- Clear central premise and character motivation.
+- Story chapters with escalating stakes.
+- Optional character relationships.
+- Dialogue should be concise and skippable where appropriate.
+- Avoid copying existing game plots or characters.
+- Use in-engine cinematics only when camera, animation and streaming are reliable.
+
+11.6 Mission quality
+- Every mission must be completable and replayable if designed as replayable.
+- No soft locks after a failed objective.
+- Clear objective text and waypoint markers.
+- Mission markers must not obscure navigation.
+- Checkpoint and retry behavior must be predictable.
+- Rewards are granted exactly once per completion unless replay rewards are explicitly configured.
+
+========================================================================
+12. ECONOMY, INVENTORY, SHOPS AND PROPERTIES
+========================================================================
+
+12.1 Economy
+- Fictional currency.
+- Mission rewards.
+- Activity rewards.
+- Optional service costs.
+- Vehicle purchase and upgrade costs.
+- Clothing costs.
+- Optional property/safehouse purchases.
+- Economy must be balanced through progression tests.
+- Avoid exploit loops that generate unlimited currency unintentionally.
+
+12.2 Inventory
+- Clothing and cosmetic items.
+- Collectibles.
+- Mission objects.
+- Consumables only if required by gameplay.
+- Vehicle keys/access tokens if used.
+- Equipment slots if combat is included.
+- Capacity and sorting rules.
+- Item descriptions and acquisition source.
+- Persistent inventory saves.
+
+12.3 Shops
+- Clothing store.
+- Vehicle dealership.
+- Garage/customization shop.
+- Repair service.
+- Fuel station if fuel exists.
+- General convenience store.
+- Optional property office.
+Every shop must have a usable interaction, item/service list, pricing, confirmation, error handling and transaction persistence.
+
+12.4 Properties and safehouses
+Optional post-core feature:
+- Purchase or unlock selected properties.
+- Set a safe spawn point.
+- Store selected vehicles.
+- Change outfits.
+- Access garage.
+- Save/rest point.
+- Property upgrades only if they add meaningful gameplay.
+Do not create empty enterable buildings merely to inflate the feature list.
+
+========================================================================
+13. WORLD EVENTS, ACTIVITIES AND INTERACTABLES
+========================================================================
+
+13.1 Ambient events
+- Minor traffic incidents.
+- Road maintenance.
+- Street performers.
+- Public gatherings.
+- Weather-specific activity.
+- NPC conversations.
+- Vehicle breakdowns.
+- District-specific events.
+Events must be authored or selected from safe templates, have cooldowns and not block critical missions.
+
+13.2 Interactable world objects
+- Doors and gates.
+- Shop counters.
+- Garage terminals.
+- Mission objects.
+- Collectibles.
+- Parking/service points.
+- Traffic control objects only where gameplay supports them.
+- Selected environmental props.
+Each interaction must have a clear affordance, range, state and response.
+
+13.3 Collectibles
+- Hidden tokens, landmark stamps, vehicle parts or themed discoveries.
+- Unique IDs and map tracking.
+- Reward and completion feedback.
+- No duplicate collection after save/load.
+- Optional clue system.
+
+========================================================================
+14. DAY/NIGHT, WEATHER AND ENVIRONMENT
+========================================================================
+
+14.1 Time of day
+- Dawn, morning, noon, afternoon, sunset, evening and night.
+- Configurable time progression.
+- Sun/sky changes.
+- Streetlights and building lights.
+- Vehicle headlights and emissive signage.
+- NPC/traffic density may vary by time.
+- Consistent exposure and color grading.
+
+14.2 Weather
+Initial target:
+- Clear.
+- Cloudy.
+- Rain.
+- Fog.
+Expansion:
+- Storm and other authored conditions only after stable implementation.
+
+14.3 Weather gameplay effects
+- Wet road material and reflections.
+- Reduced grip in rain where tuned.
+- Rain/fog visibility changes.
+- Rain audio and particles.
+- Wind ambience.
+- Puddles only if supported without excessive cost.
+- Weather transitions should be smooth and saved only if world persistence requires it.
+
+14.4 Environment art
+- Terrain with accurate scale.
+- PBR roads and buildings.
+- Vegetation and wind response.
+- Sky, clouds and atmospheric perspective.
+- Water/coastline.
+- Street furniture and roadside props.
+- Distant skyline and landmarks.
+- District-specific lighting and ambience.
+
+========================================================================
+15. AUDIO DESIGN
+========================================================================
+
+15.1 Audio categories
+- Character footsteps by surface.
+- Clothing/interaction sounds.
+- Vehicle engine layers based on RPM and throttle.
+- Gear shifts and transmission.
+- Tire rolling, skid and collision sounds.
+- Horns and vehicle lights/indicator clicks.
+- Traffic ambience.
+- Pedestrian ambience.
+- Police sirens if police response is included.
+- Weather and environmental ambience.
+- Interior/exterior audio differences.
+- UI and mission feedback.
+- Optional music and radio-like ambience only if licensing is cleared.
+
+15.2 Audio behavior
+- Distance attenuation.
+- Spatial panning.
+- Doppler approximation for fast vehicles if supported.
+- Occlusion/low-pass filtering near buildings where practical.
+- Audio ducking during dialogue or critical alerts.
+- Volume controls: master, music, engine, effects, ambience, UI, dialogue.
+- Respect browser autoplay restrictions; begin audio only after user gesture.
+- Stop or suspend audio when appropriate on tab hide.
+- Avoid excessive simultaneous audio sources.
+
+========================================================================
+16. UI/UX AND COMPLETE SCREEN INVENTORY
+========================================================================
+
+16.1 Visual direction
+- Premium, modern automotive/action identity.
+- Clean hierarchy and restrained colors.
+- Minimal HUD clutter.
+- Consistent typography, spacing, iconography and motion.
+- Avoid copying GTA's exact interface.
+- Responsive desktop-first layout with safe touch adaptations.
+- All important controls have visible focus and accessible labels.
+
+16.2 Screens
+A. Boot / capability check
+- Logo and version.
+- WebGL/WebGPU capability check.
+- Browser/device warning.
+- Asset manifest check.
+- Recoverable error state.
+
+B. Title screen
+- Continue.
+- New Game.
+- Load Game.
+- Settings.
+- Credits.
+- Accessibility.
+- Exit/return behavior where browser permits.
+
+C. Profile / save slots
+- Create/select profile.
+- Save slot metadata.
+- Last played date.
+- Playtime.
+- Chapter/progression.
+- Delete with confirmation.
+- Corrupt save recovery.
+
+D. New game / intro
+- Short premise.
+- Accessibility and control setup.
+- Optional tutorial skip.
+- Intro cinematic or playable tutorial.
+
+E. Loading screen
+- Actual asset/chunk loading status.
+- Current stage and optional tip.
+- Retry on failure.
+- Never fabricate percentage or use a fake timer.
+
+F. Gameplay HUD
+- Health/status only if relevant.
+- Current objective.
+- Compass/waypoint.
+- Minimap.
+- Speedometer/gear/RPM while driving.
+- Wanted level if active.
+- Interaction prompt.
+- Money and mission reward feedback.
+- Time/weather.
+- Contextual control hints.
+- Hide or reduce HUD option.
+
+G. Pause menu
+- Resume.
+- Map.
+- Missions.
+- Inventory.
+- Character.
+- Garage/vehicle options where appropriate.
+- Settings.
+- Save game.
+- Return to title with confirmation.
+
+H. World map
+- Player position.
+- Roads and district labels.
+- Discovered locations.
+- Mission/service/activity icons.
+- Filters and legend.
+- Zoom and pan.
+- Waypoint placement and route preview.
+- Optional fog-of-war.
+
+I. Garage
+- Vehicle list.
+- Live 3D preview.
+- Stats and condition.
+- Customize.
+- Upgrade.
+- Select/spawn.
+- Store/repair.
+- Purchase confirmation.
+
+J. Character screen
+- Outfit preview.
+- Clothing categories.
+- Equipped items.
+- Unlock state.
+- Save appearance.
+
+K. Mission screen
+- Main/side/activity tabs.
+- Mission description.
+- Requirements.
+- Rewards.
+- Start/track/replay.
+- Completion status.
+
+L. Inventory
+- Category filters.
+- Item details.
+- Equip/use/drop only where supported.
+- Capacity if applicable.
+
+M. Shop
+- Item/service catalog.
+- Price and owned state.
+- Preview.
+- Purchase confirmation.
+- Insufficient funds state.
+- Transaction result.
+
+N. Settings
+Graphics: preset, render scale, FPS cap, shadows, textures, reflections, view distance, effects, density.
+Audio: master, music, effects, engine, ambience, dialogue.
+Controls: keyboard mapping, gamepad mapping, sensitivity, inversion, vibration where supported, pointer lock.
+Gameplay: units, camera, assists, subtitles, minimap, difficulty.
+Accessibility: subtitles, text scale, color contrast, reduced motion, camera shake, flash intensity, hold/toggle options.
+Privacy: optional telemetry consent and data controls if telemetry exists.
+
+O. Profile/statistics
+- Playtime.
+- Missions completed.
+- Activities completed.
+- Discoveries.
+- Vehicles owned.
+- Distance driven.
+- Distance walked.
+- Achievements.
+
+P. Results
+- Mission success/failure.
+- Objectives completed.
+- Time/score.
+- Rewards.
+- Retry/continue.
+- Return to free roam.
+
+Q. Error/recovery
+- Asset loading failure.
+- Save failure.
+- Unsupported browser/GPU.
+- WebGL context loss.
+- Network failure only if online features are added.
+- Clear retry/reload/return options.
+
+16.3 HUD interaction rules
+- Contextual controls change with on-foot/vehicle state.
+- Interaction prompt appears only for a valid target.
+- Do not cover mission-critical visual areas.
+- Allow HUD scale and opacity adjustments.
+- Support keyboard, mouse, gamepad and optional touch.
+- All modal panels pause or appropriately suspend simulation.
+
+========================================================================
+17. INPUT, ACCESSIBILITY AND CONTROL CUSTOMIZATION
+========================================================================
+
+17.1 Input abstraction
+Create a central input map that converts keyboard, mouse, gamepad and touch into semantic actions. Gameplay systems must not read raw DOM events independently.
+
+17.2 Input requirements
+- Rebindable keys.
+- Gamepad detection and remapping.
+- Mouse sensitivity and inversion.
+- Pointer lock request only after a clear user action.
+- Handle pointer-lock exit.
+- Multi-input conflict rules.
+- Clear focus handling for UI fields.
+- Prevent browser shortcuts only while gameplay owns input and only where appropriate.
+- Release all held inputs on blur, pause and tab visibility change.
+
+17.3 Accessibility
+- Remappable controls.
+- Toggle sprint option.
+- Adjustable camera sensitivity.
+- Camera shake toggle/intensity.
+- Motion reduction.
+- Subtitle size/background.
+- Color-safe UI indicators.
+- High-contrast interaction prompts.
+- Hold/toggle interaction preference.
+- Optional aim/steering assistance.
+- Difficulty options for selected mission challenges.
+- Avoid communicating critical state through color alone.
+
+========================================================================
+18. SAVE, LOAD AND PERSISTENT WORLD STATE
+========================================================================
+
+18.1 Storage
+- IndexedDB for structured saves and larger data.
+- localStorage only for small settings and last-used profile ID.
+- Optional cloud save backend later; never make it mandatory for core play.
+- Versioned schemas and migrations.
+
+18.2 Save data
+- Player profile and progression.
+- Character appearance.
+- Player location and safe spawn.
+- Current/selected vehicle.
+- Owned vehicles and customization.
+- Currency and inventory.
+- Mission states and rewards.
+- Discovered locations and collectibles.
+- Selected world-state flags.
+- Settings and control mappings.
+- Playtime and statistics.
+
+18.3 Save triggers
+- Manual save.
+- Autosave at safe checkpoints.
+- After mission completion.
+- After purchases/upgrades.
+- After character/vehicle customization.
+- Before major scene transitions where possible.
+- On a periodic schedule when the game is in a safe state.
+
+18.4 Reliability
+- Transactional writes.
+- Save version and checksum.
+- Keep a previous valid snapshot where practical.
+- Detect corruption and offer recovery.
+- Never grant mission rewards twice.
+- Handle quota exceeded and private-browsing restrictions gracefully.
+- Explain that browser storage can be cleared by the user/browser.
+- Export/import save backup may be considered as a later feature.
+- Do not depend on beforeunload for the only save operation.
+
+========================================================================
+19. SECURITY, PRIVACY AND ONLINE FEATURES
+========================================================================
+
+19.1 Offline-first
+- Core single-player game should run without account registration.
+- No unnecessary permissions.
+- No microphone, contacts or location access.
+- Do not transmit personal data by default.
+- Telemetry only with clear disclosure and consent.
+- No hardcoded secrets in client bundles.
+
+19.2 Optional online expansion
+- Cloud saves.
+- Leaderboards for time trials.
+- Downloadable content manifests.
+- Version/update checks.
+- Community challenges.
+Online features must have server-side validation, rate limiting, privacy policy and abuse controls. Never trust client-submitted currency, scores or unlocks if competitive online features exist.
+
+========================================================================
+20. ART, ASSET PIPELINE AND CONTENT PRODUCTION
+========================================================================
+
+20.1 Asset standards
+- glTF 2.0 / GLB.
+- Correct real-world scale and orientation.
+- PBR materials.
+- Optimized texture sizes and compression.
+- LODs for major assets.
+- Separate collision meshes.
+- Validated pivots and bounding boxes.
+- Skeleton and animation naming conventions.
+- Asset IDs and metadata.
+
+20.2 Asset categories
+- Player character and clothing.
+- NPC archetypes.
+- Vehicle exteriors and interiors.
+- Wheels and vehicle accessories.
+- Buildings and modular architecture.
+- Roads, sidewalks and intersections.
+- Terrain and vegetation.
+- Street props and signs.
+- Interior kits.
+- Mission props.
+- VFX and particles.
+- UI icons and fonts.
+- Audio libraries.
+
+20.3 License management
+Every third-party asset must have:
+- Source URL/vendor.
+- Creator.
+- License name and version.
+- Commercial-use permission status.
+- Attribution requirements.
+- Modification notes.
+- File hash/version.
+Never assume downloadable means free for commercial use. Avoid trademarks and branded vehicle models without rights.
+
+20.4 Art direction
+Choose a coherent visual style before mass asset production:
+- Realistic/stylized-realistic urban world.
+- Consistent material response.
+- Readable silhouettes.
+- District color and architecture variation.
+- High-quality vehicle presentation.
+- Avoid mixing incompatible asset packs.
+- Use original fictional signage, brands and characters.
+
+20.5 World authoring tools
+- Road/lane graph editor or import pipeline.
+- Chunk boundary validator.
+- Spawn-point validator.
+- Collision visualization.
+- Navigation graph validation.
+- Mission trigger editor/data validation.
+- Asset license report.
+- LOD and texture budget report.
+- Screenshot capture routes for visual QA.
+
+========================================================================
+21. TESTING, QA AND ACCEPTANCE CRITERIA
+========================================================================
+
+21.1 Test layers
+- Unit tests for state machines, economy, mission logic and save migrations.
+- Integration tests for input, physics, vehicle entry/exit and streaming.
+- Browser tests for menus and UI.
+- Playable test routes for movement and driving.
+- Visual regression captures.
+- Performance profiling.
+- Long-session and memory tests.
+
+21.2 Core acceptance tests
+Character:
+- Walk, run, sprint, jump and stop reliably.
+- Camera collision works.
+- Character does not fall through valid terrain.
+- No stuck input after tab blur.
+
+Vehicle:
+- Enter a parked vehicle from valid sides.
+- Exit into a safe position.
+- Drive, reverse, brake and steer.
+- Vehicle collision is stable.
+- Vehicle remains active after player exits.
+- Vehicle state and customization persist as designed.
+
+World:
+- Cross chunk boundaries without missing collision or major visual holes.
+- Road graph connects correctly.
+- Mission-critical locations load reliably.
+- No visible nearby entity teleporting.
+
+AI:
+- Traffic follows lane direction.
+- Signals and stop signs work.
+- Pedestrians remain on valid paths.
+- Police search/pursuit transitions work if included.
+- AI recovers from blocked states.
+
+Mission:
+- Start, complete, fail, retry and save.
+- Rewards granted exactly once.
+- No soft lock after failure.
+
+Persistence:
+- Save and reload profile.
+- Restore location and vehicle safely.
+- Preserve currency, inventory and mission state.
+- Recover from invalid/corrupt save.
+
+Browser:
+- Supported browser matrix passes.
+- Context loss shows recovery.
+- Pointer lock loss resets inputs.
+- Hidden tab pauses/reduces simulation.
+- Unsupported device receives honest warning.
+
+21.3 Performance test scenarios
+- 30-minute and 60-minute sessions.
+- Dense downtown at peak traffic.
+- Highway at high speed.
+- Maximum validated pedestrian density.
+- Rain at night.
+- Vehicle garage with high-detail model.
+- Rapid district transitions.
+- Multiple active police units.
+- Repeated pause/resume.
+- Browser tab hide/show.
+- Low-memory and context-loss scenarios.
+
+21.4 Defect severity
+P0: crash, save corruption, game cannot start, unrecoverable world/physics failure.
+P1: core movement, vehicle entry/exit, driving, streaming or mission progression broken.
+P2: major visual/AI/audio issue with workaround.
+P3: minor polish defect.
+Release must have no known P0/P1 defects.
+
+========================================================================
+22. DEVELOPMENT ROADMAP AND MILESTONES
+========================================================================
+
+MILESTONE 0 — TECHNICAL FEASIBILITY
+Deliver:
+- React + TypeScript app.
+- R3F scene and camera.
+- One GLB model.
+- PBR material and lighting.
+- Rapier integration prototype.
+- Keyboard/mouse input.
+- Browser capability detection.
+- Performance baseline on target browsers.
+Exit: stable render lifecycle, asset loading and physics proof.
+
+MILESTONE 1 — CHARACTER PLAYABLE SLICE
+Deliver:
+- Player controller.
+- Third-person camera.
+- Walk/run/jump.
+- Basic collision.
+- Test environment.
+- HUD and pause.
+Exit: reliable on-foot traversal with no stuck input.
+
+MILESTONE 2 — FIRST DRIVABLE VEHICLE
+Deliver:
+- One vehicle asset.
+- Vehicle physics and handling.
+- Driving camera.
+- Keyboard/gamepad input.
+- Speed HUD.
+- Collision and reset.
+Exit: vehicle is physics-driven and controllable.
+
+MILESTONE 3 — ENTER/EXIT LOOP
+Deliver:
+- Contextual vehicle detection.
+- Entry/exit anchors.
+- Animation or safe transition.
+- Character/vehicle controller handover.
+- Safe exit validation.
+Exit: player can repeatedly enter, drive, park, exit and walk without soft locks.
+
+MILESTONE 4 — WORLD BLOCKOUT
+Deliver:
+- Connected road network.
+- District blockout.
+- Terrain and collision.
+- Chunk streaming.
+- Landmark and spawn locations.
+Exit: continuous traversal across the initial map.
+
+MILESTONE 5 — WORLD ART AND VEHICLE ROSTER
+Deliver:
+- District environment assets.
+- Initial vehicle roster.
+- LODs and asset validation.
+- Garage preview.
+- Basic customization.
+Exit: coherent visual quality and acceptable memory/performance.
+
+MILESTONE 6 — TRAFFIC AND PEDESTRIANS
+Deliver:
+- Lane graph.
+- Traffic AI.
+- Traffic signals.
+- Pedestrian graph/navmesh.
+- NPC animation and reactions.
+Exit: living-world simulation stable at target density.
+
+MILESTONE 7 — INTERACTIONS AND INTERIORS
+Deliver:
+- Door and shop interactions.
+- Selected enterable interiors.
+- Service locations.
+- Interaction priority and error states.
+Exit: interactions do not trap or misplace the player.
+
+MILESTONE 8 — MISSIONS AND PROGRESSION
+Deliver:
+- Mission framework.
+- Main/side activity examples.
+- Economy and rewards.
+- Inventory/profile.
+- Save/load.
+Exit: complete mission loop with reliable persistence.
+
+MILESTONE 9 — POLICE AND OPTIONAL ACTION SYSTEMS
+Deliver:
+- Wanted-level logic.
+- Patrol and pursuit AI.
+- Search/escape state.
+- Combat only if approved and core systems are stable.
+Exit: fair, performant and testable escalation loop.
+
+MILESTONE 10 — ENVIRONMENT, AUDIO AND POLISH
+Deliver:
+- Day/night.
+- Weather.
+- Audio mix and spatial ambience.
+- VFX.
+- UI polish and accessibility.
+Exit: coherent presentation and stable long sessions.
+
+MILESTONE 11 — OPTIMIZATION AND RELEASE
+Deliver:
+- Browser/device compatibility report.
+- Performance and memory report.
+- QA and regression results.
+- Production hosting build.
+- Asset license manifest.
+- Known issues and support documentation.
+Exit: no P0/P1 defects and all release acceptance criteria met.
+
+========================================================================
+23. DEFINITION OF DONE
+========================================================================
+
+The initial production release is complete only when all committed scope is implemented and verified:
+
+[ ] React + TypeScript application shell.
+[ ] Three.js / React Three Fiber world rendering.
+[ ] Physics integration with fixed-step simulation.
+[ ] Browser capability and compatibility handling.
+[ ] Playable third-person character.
+[ ] Walk, run, sprint, jump and approved traversal.
+[ ] Character camera and collision avoidance.
+[ ] At least one fully working vehicle.
+[ ] Reliable vehicle entry and safe exit.
+[ ] Responsive vehicle physics and driving controls.
+[ ] Multiple camera modes where supported.
+[ ] Connected explorable world.
+[ ] Chunk streaming and collision continuity.
+[ ] Distinct districts.
+[ ] Road graph and traffic AI.
+[ ] Pedestrian paths and NPC behavior.
+[ ] Contextual interactions.
+[ ] Selected enterable interiors.
+[ ] Garage and vehicle customization.
+[ ] Mission framework and launch activities.
+[ ] Player progression and economy.
+[ ] Map, minimap and navigation.
+[ ] Save/load and recovery.
+[ ] Day/night and committed weather features.
+[ ] Audio and accessibility settings.
+[ ] Browser lifecycle and context-loss recovery.
+[ ] Performance tests passed on declared target devices.
+[ ] Asset licenses documented.
+[ ] No known P0/P1 defects.
+[ ] Production build and deployment instructions verified.
+
+========================================================================
+24. RISKS, DEPENDENCIES AND MITIGATIONS
+========================================================================
+
+Risk: React/UI framework is mistaken for a full game engine.
+Mitigation: Keep a dedicated runtime and simulation architecture; use React for application/UI and R3F/Three.js for rendering.
+
+Risk: Browser GPU and memory limits vary.
+Mitigation: Capability tiers, adaptive quality, profiling and tested device matrix.
+
+Risk: World scope becomes too large.
+Mitigation: Build a dense vertical slice first; expand districts only after streaming works.
+
+Risk: Character/vehicle transitions become unreliable.
+Mitigation: Treat enter/exit as a formal state machine with safe placement tests and fallback states.
+
+Risk: Traffic/NPC simulation overwhelms CPU.
+Mitigation: Simulation tiers, distance-based update frequency, pooling and active-entity budgets.
+
+Risk: Large GLB assets cause long loading and memory spikes.
+Mitigation: Asset budgets, compression, asynchronous chunk loading and LODs.
+
+Risk: Browser storage is cleared or quota-limited.
+Mitigation: Transactional IndexedDB saves, recovery snapshots and optional export/cloud backup.
+
+Risk: Third-party assets lack the correct license.
+Mitigation: Asset approval and license manifest before integration.
+
+Risk: Feature checklist grows beyond production capacity.
+Mitigation: Label features P0/P1/P2, lock MVP scope and require milestone acceptance.
+
+========================================================================
+25. PRIORITY CLASSIFICATION
+========================================================================
+
+P0 — Essential MVP
+- Browser launch and compatibility checks.
+- Playable character movement.
+- Third-person camera.
+- One connected test district.
+- One physics-driven vehicle.
+- Enter/exit vehicle.
+- Basic road and collision.
+- Core HUD and pause.
+- Save/resume.
+- Stable browser lifecycle.
+
+P1 — First meaningful open-world release
+- Multiple districts.
+- 8-vehicle target roster.
+- Traffic AI.
+- Pedestrians.
+- Map/minimap.
+- Garage and customization.
+- Missions and side activities.
+- Economy and progression.
+- Selected enterable interiors.
+- Day/night and weather.
+- Police wanted/pursuit system if approved.
+- Audio and accessibility.
+
+P2 — Expansion
+- More districts and interiors.
+- More vehicles and vehicle classes.
+- More story chapters.
+- Property/safehouse ownership.
+- More complex NPC schedules.
+- Advanced police tactics.
+- More world events.
+- Expanded customization.
+- Optional cloud saves and leaderboards.
+
+========================================================================
+26. INSTRUCTIONS TO THE AI DEVELOPMENT AGENT
+========================================================================
+
+You are building a real browser-based 3D open-world game, not a static mockup, menu prototype or collection of fake controls.
+
+Before coding:
+1. Inspect the repository and existing code.
+2. Confirm supported browser targets and hardware assumptions.
+3. Verify current versions and compatibility of React, TypeScript, Three.js, React Three Fiber and the selected physics library.
+4. Build a minimal rendering/physics benchmark.
+5. Confirm the asset pipeline and licenses.
+6. Produce a milestone implementation plan.
+7. Identify any feature that cannot be implemented in the available environment.
+
+During development:
+- Work in milestones and keep the app runnable.
+- Compile/type-check and test after meaningful changes.
+- Use real 3D assets and actual physics.
+- Do not simulate driving by simply translating a vehicle mesh.
+- Do not fake AI with decorative movement.
+- Do not show fake loading percentages.
+- Do not create inert buttons.
+- Do not put per-frame simulation in React component state.
+- Keep performance telemetry and known issues.
+- Handle browser lifecycle and context loss.
+- Keep core single-player gameplay independent of a mandatory backend.
+- Never claim a feature works without a reproducible test.
+- Do not copy copyrighted GTA content.
+
+Required deliverables:
+- Complete React + TypeScript project.
+- Package manifest and lockfile.
+- Build configuration.
+- Application source and reusable components.
+- 3D runtime and physics integration.
+- Asset manifest and license records.
+- World chunk and navigation data.
+- Vehicle and character definitions.
+- Mission and progression data.
+- Save/load implementation.
+- Tests and test instructions.
+- Production build and deployment instructions.
+- Performance report for declared browsers/devices.
+- Known issues and limitations.
+
+FINAL PRODUCT STANDARD
+DRIVE UNBOUND must deliver a coherent, genuinely playable open-world experience. Prioritize the core loop—explore on foot, approach a vehicle, enter, drive, park, exit, interact, complete activities and save—before expanding into a huge map or advanced systems. Visual quality, responsive controls, believable physics, reliable streaming, readable AI and persistent progression take priority over an inflated feature checklist.
+
+END OF DOCUMENT

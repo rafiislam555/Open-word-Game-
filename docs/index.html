@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>DRIVE UNBOUND — Open-World 3D Action &amp; Driving</title>
+    <meta name="description" content="An open-world 3D action, driving, and urban exploration game set in Meridian Bay. Roam on foot, enter vehicles seamlessly, evade police pursuits, customize rides, and complete city missions." />
+    <meta property="og:title" content="DRIVE UNBOUND — Open-World 3D Action &amp; Driving" />
+    <meta property="og:description" content="An open-world 3D action, driving, and urban exploration game set in Meridian Bay." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="module" crossorigin src="./assets/index-Bj--aHyZ.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CEiEIssj.css">
+  </head>
+  <body class="bg-zinc-950 text-zinc-100 overflow-hidden select-none" style="background-color:#09090b;color:#f4f4f5;margin:0;">
+    <div id="root"></div>
+    <script>
+      // If GitHub Pages is serving the unbuilt root branch instead of dist/ or docs/,
+      // redirect automatically to ./docs/ when available instead of showing a blank page.
+      setTimeout(function () {
+        if (!window.__DU_MOUNTED__) {
+          fetch('./docs/index.html', { method: 'HEAD' })
+            .then(function (res) {
+              if (res.ok && !window.location.pathname.includes('/docs/')) {
+                window.location.replace('./docs/');
+              }
+            })
+            .catch(function () {});
+        }
+      }, 1200);
+    </script>
+  </body>
+</html>

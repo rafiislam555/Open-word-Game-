@@ -104,41 +104,47 @@ export default function App() {
     if (!capability.webgl2Supported || !mountRef.current) return;
 
     const initialSave = createNewSaveData('autosave');
-    const engine = new DriveUnboundEngine(mountRef.current, capability, initialSave, settings, {
-      onHudUpdate: (snap) => setHud(snap),
-      onOpenLocation: (loc: WorldLocation) => {
-        if (loc.type === 'garage' || loc.type === 'dealership') {
+    let engine: DriveUnboundEngine;
+    try {
+      engine = new DriveUnboundEngine(mountRef.current, capability, initialSave, settings, {
+        onHudUpdate: (snap) => setHud(snap),
+        onOpenLocation: (loc: WorldLocation) => {
+          if (loc.type === 'garage' || loc.type === 'dealership') {
+            setSaveData(engine.getCurrentSaveSnapshot());
+            setScreen(GameScreen.Garage);
+          } else if (loc.type === 'wardrobe') {
+            setSaveData(engine.getCurrentSaveSnapshot());
+            setScreen(GameScreen.Wardrobe);
+          }
+        },
+        onMissionComplete: (summary) => {
+          setMissionResult(summary);
           setSaveData(engine.getCurrentSaveSnapshot());
-          setScreen(GameScreen.Garage);
-        } else if (loc.type === 'wardrobe') {
-          setSaveData(engine.getCurrentSaveSnapshot());
-          setScreen(GameScreen.Wardrobe);
-        }
-      },
-      onMissionComplete: (summary) => {
-        setMissionResult(summary);
-        setSaveData(engine.getCurrentSaveSnapshot());
-        setScreen(GameScreen.Results);
-      },
-      onPauseRequested: () => {
-        if (screenRef.current === GameScreen.Playing) {
-          setSaveData(engine.getCurrentSaveSnapshot());
-          setScreen(GameScreen.Paused);
-        } else if (screenRef.current !== GameScreen.Title) {
-          setScreen(GameScreen.Playing);
-        }
-      },
-      onMapRequested: () => {
-        if (screenRef.current === GameScreen.Playing) {
-          setSaveData(engine.getCurrentSaveSnapshot());
-          setScreen(GameScreen.Map);
-        } else if (screenRef.current === GameScreen.Map) {
-          setScreen(GameScreen.Playing);
-        }
-      },
-      onContextLost: (lost) => setContextLost(lost),
-      onSaveUpdated: (s) => setSaveData(s),
-    });
+          setScreen(GameScreen.Results);
+        },
+        onPauseRequested: () => {
+          if (screenRef.current === GameScreen.Playing) {
+            setSaveData(engine.getCurrentSaveSnapshot());
+            setScreen(GameScreen.Paused);
+          } else if (screenRef.current !== GameScreen.Title) {
+            setScreen(GameScreen.Playing);
+          }
+        },
+        onMapRequested: () => {
+          if (screenRef.current === GameScreen.Playing) {
+            setSaveData(engine.getCurrentSaveSnapshot());
+            setScreen(GameScreen.Map);
+          } else if (screenRef.current === GameScreen.Map) {
+            setScreen(GameScreen.Playing);
+          }
+        },
+        onContextLost: (lost) => setContextLost(lost),
+        onSaveUpdated: (s) => setSaveData(s),
+      });
+    } catch {
+      setScreen(GameScreen.BootError);
+      return;
+    }
 
     engineRef.current = engine;
     return () => {

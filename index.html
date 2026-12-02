@@ -10,8 +10,23 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
-  <body class="bg-zinc-950 text-zinc-100 overflow-hidden select-none">
+  <body class="bg-zinc-950 text-zinc-100 overflow-hidden select-none" style="background-color:#09090b;color:#f4f4f5;margin:0;">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // If GitHub Pages is serving the unbuilt root branch instead of dist/ or docs/,
+      // redirect automatically to ./docs/ when available instead of showing a blank page.
+      setTimeout(function () {
+        if (!window.__DU_MOUNTED__) {
+          fetch('./docs/index.html', { method: 'HEAD' })
+            .then(function (res) {
+              if (res.ok && !window.location.pathname.includes('/docs/')) {
+                window.location.replace('./docs/');
+              }
+            })
+            .catch(function () {});
+        }
+      }, 1200);
+    </script>
   </body>
 </html>
